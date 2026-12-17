@@ -8137,3 +8137,27 @@ bool test23909()
     return a[0] == 1;
 }
 static assert(test23909());
+
+/************************************************/
+// Pointers built from integers compare by value in AAs, arrays and structs
+
+struct SConstPtr { int* p; }
+
+bool testConstPointerEquality()
+{
+    int[int*] aa;
+    aa[cast(int*) 8] = 1;
+    assert(cast(int*) 8 in aa);
+
+    assert([cast(int*) 8: 1, cast(int*) 8: 2].length == 1);
+    assert([cast(int*) 0: 1, null: 2].length == 1);
+
+    int*[] a = [cast(int*) 8], b = [cast(int*) 8];
+    assert(a == b);
+    assert(SConstPtr(cast(int*) 8) == SConstPtr(cast(int*) 8));
+
+    int x, y;
+    assert([&x: 1, &y: 2, &x: 3].length == 2);
+    return true;
+}
+static assert(testConstPointerEquality());
